@@ -774,7 +774,7 @@ const debeMostrarNuevaColumna = (item) => {
 
         {(esPantallaPOS ||  esLaptop || esDesktop || esServidor ||
           esWorkstationpos ||
-          esTabletPOS) && (
+          esTabletPOS || esTablet) && (
 
           <div className="card">
 

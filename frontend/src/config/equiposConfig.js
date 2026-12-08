@@ -20,7 +20,7 @@ export const EQUIPOS_CONFIG = Object.freeze({
   4: definirEquipo("Pantalla POS", SIN_ESPECIFICACIONES, false, true),
   7: definirEquipo("Workstation POS", ESPECIFICACIONES_COMPLETAS, true, true),
   13: definirEquipo("Tablet POS", ESPECIFICACIONES_COMPLETAS, true, true),
-  14: definirEquipo("Tablet", ESPECIFICACIONES_COMPLETAS, false, false),
+  14: definirEquipo("Tablet", ESPECIFICACIONES_COMPLETAS, false, true),
   15: definirEquipo("Teléfono", ESPECIFICACIONES_COMPLETAS, false, false),
   17: definirEquipo("Switch", SIN_ESPECIFICACIONES, true, false),
   19: definirEquipo("Access Point", SIN_ESPECIFICACIONES, true, false),

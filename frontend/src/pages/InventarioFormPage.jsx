@@ -116,6 +116,7 @@ function InventarioFormPage({
   // =========================================================
 
   const [pasoInventario, setPasoInventario] = useState(1);
+  const [omitirAccesosRemotos, setOmitirAccesosRemotos] = useState(false);
 
   const totalPasos = 5;
 
@@ -298,6 +299,7 @@ function InventarioFormPage({
   const esImpresora = tieneCampoEquipo(configEquipo, "TIPO_IMPRESORA");
   const mostrarIP = requiereIP(configEquipo, formulario.CONEXION);
   const mostrarAccesos = permiteAccesosRemotos(configEquipo);
+  const esTableta = [13, 14].includes(Number(formulario.ID_TIPO_EQUIPO));
 
   // =========================================================
   // CARGAR CORREO
@@ -412,6 +414,14 @@ function InventarioFormPage({
     // -----------------------------------------
     // FORMULARIO
     // -----------------------------------------
+
+    // Al editar una tableta sin accesos registrados, respetar la omisión.
+    setOmitirAccesosRemotos(
+      [13, 14].includes(Number(equipo.ID_TIPO_EQUIPO)) &&
+      ![equipo.ACCESO_TEAM_VIEWER, equipo.CONTRASEÑA_TEAM_VIEWER,
+        equipo.ACCESO_ANYDESK, equipo.CONTRASEÑA_ANYDESK]
+        .some((dato) => String(dato ?? "").trim())
+    );
 
     setFormulario({
       ID_RESTAURANTE:
@@ -1159,6 +1169,28 @@ function InventarioFormPage({
       return false;
     }
 
+    // Los accesos son obligatorios únicamente para tabletas,
+    // excepto cuando se marca explícitamente la omisión.
+    if (esTableta && !omitirAccesosRemotos) {
+      const campos = [
+        ["ACCESO_TEAM_VIEWER", "ID de TeamViewer"],
+        ["CONTRASEÑA_TEAM_VIEWER", "contraseña de TeamViewer"],
+        ["ACCESO_ANYDESK", "ID de AnyDesk"],
+        ["CONTRASEÑA_ANYDESK", "contraseña de AnyDesk"],
+      ];
+      const faltante = campos.find(([campo]) =>
+        !String(formulario[campo] ?? "").trim()
+      );
+      if (faltante) {
+        mostrarMensajeModal(
+          "warning",
+          "Datos incompletos",
+          `Ingresa ${faltante[1]} o marca «Omitir accesos remotos».`
+        );
+        return false;
+      }
+    }
+
     // -----------------------------------------
     // ESTATUS
     // -----------------------------------------
@@ -1501,7 +1533,8 @@ function InventarioFormPage({
     // Evita guardar dos veces el mismo registro.
     if (guardadoExitoso || guardandoEquipo) return;
 
-    if (!validarPaso5()) {
+    // Evita guardar una tableta incompleta al regresar desde el paso 5.
+    if (!validarPaso4() || !validarPaso5()) {
       return;
     }
 
@@ -1604,16 +1637,16 @@ function InventarioFormPage({
           correo,
 
         ACCESO_TEAM_VIEWER:
-          formulario.ACCESO_TEAM_VIEWER,
+          esTableta && omitirAccesosRemotos ? "" : formulario.ACCESO_TEAM_VIEWER,
 
         CONTRASENA_TEAM_VIEWER:
-          formulario.CONTRASEÑA_TEAM_VIEWER,
+          esTableta && omitirAccesosRemotos ? "" : formulario.CONTRASEÑA_TEAM_VIEWER,
 
         ACCESO_ANYDESK:
-          formulario.ACCESO_ANYDESK,
+          esTableta && omitirAccesosRemotos ? "" : formulario.ACCESO_ANYDESK,
 
         CONTRASENA_ANYDESK:
-          formulario.CONTRASEÑA_ANYDESK,
+          esTableta && omitirAccesosRemotos ? "" : formulario.CONTRASEÑA_ANYDESK,
 
         COMENTARIO:
           formulario.COMENTARIO
@@ -2994,6 +3027,21 @@ function InventarioFormPage({
                 {mostrarAccesos && (
 
                   <>
+                    {esTableta && (
+                      <div className="campo-form">
+                        <label className="accesos-omitir-label">
+                          <input
+                            type="checkbox"
+                            checked={omitirAccesosRemotos}
+                            onChange={(e) => setOmitirAccesosRemotos(e.target.checked)}
+                          />
+                          Omitir accesos remotos (no disponibles / no aplican)
+                        </label>
+                        <small>Si omites los accesos, los cuatro datos se guardarán vacíos.</small>
+                      </div>
+                    )}
+                    {(!esTableta || !omitirAccesosRemotos) && (
+                      <>
 
                     <div className="campo-form">
 
@@ -3079,6 +3127,8 @@ function InventarioFormPage({
 
                     </div>
 
+                      </>
+                    )}
                   </>
 
                 )}
