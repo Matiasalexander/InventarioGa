@@ -10,8 +10,13 @@ const ESPECIFICACIONES_COMPLETAS = CAMPOS_ESPECIFICACIONES;
 const SIN_ESPECIFICACIONES = Object.freeze([]);
 const CAMPOS_IMPRESORA = Object.freeze(["TIPO_IMPRESORA", "CONEXION"]);
 
-const definirEquipo = (nombre, campos, mostrarIP, mostrarAccesos) =>
-  Object.freeze({ nombre, campos, mostrarIP, mostrarAccesos });
+const definirEquipo = (nombre, campos, mostrarIP, mostrarAccesos, opciones={}) =>
+  Object.freeze({
+    nombre, campos, mostrarIP, mostrarAccesos,
+    //aqui definidmos las secciondes del detalle.
+  mostrarResponsiva: true, mostrarFechasGarantia: true, mostrarHistorialResponsivas: true, mostrarFoto: true,
+  ...opciones,
+  })
 
 export const EQUIPOS_CONFIG = Object.freeze({
   1: definirEquipo("Laptop", ESPECIFICACIONES_COMPLETAS, false, true),
@@ -27,6 +32,11 @@ export const EQUIPOS_CONFIG = Object.freeze({
   20: definirEquipo("CCTV", SIN_ESPECIFICACIONES, true, false),
   21: definirEquipo("KDS", SIN_ESPECIFICACIONES, true, true),
   38: definirEquipo("Servidor", ESPECIFICACIONES_COMPLETAS, true, true),
+  39: definirEquipo(
+    "Servidor XETUX", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false,
+    }
+  )
 });
 
 const CONEXIONES_CON_IP = new Set(["WIFI", "ETHERNET", "SERIAL Y ETHERNET"]);

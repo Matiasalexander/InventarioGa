@@ -6,6 +6,7 @@ import { obtenerHistorialResponsivasPorEquipo } from "../services/responsivaServ
 
 import LicenciasEquipoPanel from "../components/LicenciasEquipoPanel";
 import "../styles/InventarioDetallePage.css";
+import { obtenerConfigEquipo, permiteAccesosRemotos } from "../config/equiposConfig";
 
 
 function InventarioDetallePage() {
@@ -69,17 +70,17 @@ function InventarioDetallePage() {
   }, [id]);
 
 
-const formatearFecha = (fecha) => {
-  if (!fecha) return "N/A";
+  const formatearFecha = (fecha) => {
+    if (!fecha) return "N/A";
 
-  const fechaTexto = String(fecha).substring(0, 10);
+    const fechaTexto = String(fecha).substring(0, 10);
 
-  const [year, month, day] = fechaTexto.split("-");
+    const [year, month, day] = fechaTexto.split("-");
 
-  if (!year || !month || !day) return "N/A";
+    if (!year || !month || !day) return "N/A";
 
-  return `${day}/${month}/${year}`;
-};
+    return `${day}/${month}/${year}`;
+  };
 
 
   const mostrar = (valor) => {
@@ -137,6 +138,14 @@ const formatearFecha = (fecha) => {
 
   }
 
+  const configEquipo = obtenerConfigEquipo(equipo.ID_TIPO_EQUIPO);
+  const mostrarAccesos = permiteAccesosRemotos(configEquipo);
+
+  const mostrarResponsiva = configEquipo?.mostrarResponsiva !== false;
+  const mostrarFechasGarantia = configEquipo?.mostrarFechasGarantia !== false;
+  const mostrarHistorialResponsivas =
+    configEquipo?.mostrarHistorialResponsivas !== false;
+  const mostrarFoto = configEquipo?.mostrarFoto !== false;
 
   // ==========================================
   // TIPO DE EQUIPO
@@ -201,21 +210,21 @@ const formatearFecha = (fecha) => {
     esWorkstationpos ||
     (esImpresora && equipo.CONEXION === "wifi");
 
-//ESTO ES PARA UNICAMENTE VER LA COLUMNA SI NO ERES DE CORPORATIVO
-const normalizarTexto = (valor) =>
-  (valor || "")
-    .toString()
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase();
+  //ESTO ES PARA UNICAMENTE VER LA COLUMNA SI NO ERES DE CORPORATIVO
+  const normalizarTexto = (valor) =>
+    (valor || "")
+      .toString()
+      .trim()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase();
 
-const debeMostrarNuevaColumna = (item) => {
-  return (
-    normalizarTexto(item.UNIDAD) === "CELEBRATION KEY" &&
-    normalizarTexto(item.LOCALIDAD) === "FREEPORT"
-  );
-};
+  const debeMostrarNuevaColumna = (item) => {
+    return (
+      normalizarTexto(item.UNIDAD) === "CELEBRATION KEY" &&
+      normalizarTexto(item.LOCALIDAD) === "FREEPORT"
+    );
+  };
   return (
 
     <div className="contenedor">
@@ -261,129 +270,128 @@ const debeMostrarNuevaColumna = (item) => {
         {/* ======================================
             RESPONSIVA ACTIVA
         ====================================== */}
+        {mostrarResponsiva && (
+          <div className="card">
 
-        <div className="card">
-
-          <h2>Responsiva activa</h2>
-
-
-          {responsivasEquipo.activa ? (
-
-            <>
-
-              <div className="detalle-item">
-
-                <span>No. Responsiva</span>
-
-                <strong>
-
-                  RESP-
-                  {String(
-                    responsivasEquipo.activa.IdResponsiva
-                  ).padStart(5, "0")}
-
-                </strong>
-
-              </div>
+            <h2>Responsiva activa</h2>
 
 
-              <div className="detalle-item">
+            {responsivasEquipo.activa ? (
 
-                <span>Asignado a</span>
+              <>
 
-                <strong>
-                  {responsivasEquipo.activa.NombreReceptor}
-                </strong>
+                <div className="detalle-item">
 
-              </div>
+                  <span>No. Responsiva</span>
 
+                  <strong>
 
-              <div className="detalle-item">
+                    RESP-
+                    {String(
+                      responsivasEquipo.activa.IdResponsiva
+                    ).padStart(5, "0")}
 
-                <span>Puesto</span>
+                  </strong>
 
-                <strong>
-                  {responsivasEquipo.activa.Puesto}
-                </strong>
-
-              </div>
+                </div>
 
 
-              <div className="detalle-item">
+                <div className="detalle-item">
 
-                <span>Área</span>
+                  <span>Asignado a</span>
 
-                <strong>
-                  {responsivasEquipo.activa.Area || "N/A"}
-                </strong>
+                  <strong>
+                    {responsivasEquipo.activa.NombreReceptor}
+                  </strong>
 
-              </div>
+                </div>
 
 
-              <div className="detalle-item">
+                <div className="detalle-item">
 
-                <span>Fecha préstamo</span>
+                  <span>Puesto</span>
 
-                <strong>
-                  {formatearFecha(
-                    responsivasEquipo.activa.Fecha
+                  <strong>
+                    {responsivasEquipo.activa.Puesto}
+                  </strong>
+
+                </div>
+
+
+                <div className="detalle-item">
+
+                  <span>Área</span>
+
+                  <strong>
+                    {responsivasEquipo.activa.Area || "N/A"}
+                  </strong>
+
+                </div>
+
+
+                <div className="detalle-item">
+
+                  <span>Fecha préstamo</span>
+
+                  <strong>
+                    {formatearFecha(
+                      responsivasEquipo.activa.Fecha
+                    )}
+                  </strong>
+
+                </div>
+
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/responsivas/historial")
+                  }
+                >
+                  Ver historial
+                </button>
+
+              </>
+
+            ) : (
+
+              <>
+
+                <div className="detalle-item">
+
+                  <span>Estado</span>
+
+                  <strong>
+                    {equipo.ESTATUS}
+                  </strong>
+                  {console.log(
+                    "EQUIPO:",
+                    equipo.id,
+                    equipo.NOMBRE_EQUIPO,
+                    "RESPONSIVA_DIGITAL:",
+                    equipo.RESPONSIVA_DIGITAL,
+                    "TIPO:",
+                    typeof equipo.RESPONSIVA_DIGITAL
                   )}
-                </strong>
-
-              </div>
+                </div>
 
 
-              <button
-                type="button"
-                onClick={() =>
-                  navigate("/responsivas/historial")
-                }
-              >
-                Ver historial
-              </button>
+                <div className="detalle-item">
 
-            </>
+                  <span>Responsiva digital</span>
 
-          ) : (
+                  <strong>
+                    No
+                  </strong>
 
-            <>
+                </div>
 
-              <div className="detalle-item">
+              </>
 
-                <span>Estado</span>
+            )}
 
-                <strong>
-                 {equipo.ESTATUS}
-                </strong>
-       {console.log(
-        "EQUIPO:",
-        equipo.id,
-        equipo.NOMBRE_EQUIPO,
-        "RESPONSIVA_DIGITAL:",
-        equipo.RESPONSIVA_DIGITAL,
-        "TIPO:",
-        typeof equipo.RESPONSIVA_DIGITAL
-      )}
-              </div>
-
-
-              <div className="detalle-item">
-
-                <span>Responsiva digital</span>
-
-                <strong>
-                  No
-                </strong>
-
-              </div>
-
-            </>
-
-          )}
-
-        </div>
-
-
+          </div>
+        )}
         {/* ======================================
             INFORMACIÓN GENERAL
         ====================================== */}
@@ -424,7 +432,7 @@ const debeMostrarNuevaColumna = (item) => {
             </strong>
 
           </div>
-        
+
           <div className="detalle-item">
 
             <span>Codigo de unidad</span>
@@ -520,11 +528,10 @@ const debeMostrarNuevaColumna = (item) => {
 
               {equipo.SISTEMA_OPERATIVO
 
-                ? `${equipo.SISTEMA_OPERATIVO}${
-                    equipo.VERSION_SISTEMA_OPERATIVO
-                      ? ` - ${equipo.VERSION_SISTEMA_OPERATIVO}`
-                      : ""
-                  }`
+                ? `${equipo.SISTEMA_OPERATIVO}${equipo.VERSION_SISTEMA_OPERATIVO
+                  ? ` - ${equipo.VERSION_SISTEMA_OPERATIVO}`
+                  : ""
+                }`
 
                 : "N/A"
 
@@ -540,8 +547,8 @@ const debeMostrarNuevaColumna = (item) => {
         {/* ======================================
             FECHAS Y GARANTÍA
         ====================================== */}
-
-        <div className="card">
+{mostrarFechasGarantia&&(
+          <div className="card">
 
           <h2>Fechas y garantía</h2>
 
@@ -605,7 +612,7 @@ const debeMostrarNuevaColumna = (item) => {
             <strong>
 
               {equipo.Auso !== null &&
-              equipo.Auso !== undefined
+                equipo.Auso !== undefined
 
                 ? `${equipo.Auso}`
 
@@ -625,7 +632,7 @@ const debeMostrarNuevaColumna = (item) => {
             <strong>
 
               {equipo.Grestante !== null &&
-              equipo.Grestante !== undefined
+                equipo.Grestante !== undefined
 
                 ? `${equipo.Grestante}`
 
@@ -638,8 +645,7 @@ const debeMostrarNuevaColumna = (item) => {
           </div>
 
         </div>
-
-
+)}
         {/* ======================================
             HARDWARE
         ====================================== */}
@@ -772,71 +778,69 @@ const debeMostrarNuevaColumna = (item) => {
             ACCESOS REMOTOS
         ====================================== */}
 
-        {(esPantallaPOS ||  esLaptop || esDesktop || esServidor ||
-          esWorkstationpos ||
-          esTabletPOS || esTablet) && (
+        {mostrarAccesos && (
 
-          <div className="card">
+            <div className="card">
 
-            <h2>Accesos remotos</h2>
+              <h2>Accesos remotos</h2>
 
 
-            <div className="detalle-item">
+              <div className="detalle-item">
 
-              <span>Acceso TeamViewer</span>
+                <span>Acceso TeamViewer</span>
 
-              <strong>
-                {mostrar(
-                  equipo.ACCESO_TEAM_VIEWER
-                )}
-              </strong>
+                <strong>
+                  {mostrar(
+                    equipo.ACCESO_TEAM_VIEWER
+                  )}
+                </strong>
+
+              </div>
+
+
+              <div className="detalle-item">
+
+                <span>Contraseña TeamViewer</span>
+
+                <strong>
+                  {mostrar(
+                    equipo.CONTRASEÑA_TEAM_VIEWER
+                  )}
+                </strong>
+
+              </div>
+
+
+              <div className="detalle-item">
+
+                <span>Acceso AnyDesk</span>
+
+                <strong>
+                  {mostrar(
+                    equipo.ACCESO_ANYDESK
+                  )}
+                </strong>
+
+              </div>
+
+
+              <div className="detalle-item">
+
+                <span>Contraseña AnyDesk</span>
+
+                <strong>
+                  {mostrar(
+                    equipo.CONTRASEÑA_ANYDESK
+                  )}
+                </strong>
+
+              </div>
 
             </div>
 
+          )}
 
-            <div className="detalle-item">
-
-              <span>Contraseña TeamViewer</span>
-
-              <strong>
-                {mostrar(
-                  equipo.CONTRASEÑA_TEAM_VIEWER
-                )}
-              </strong>
-
-            </div>
-
-
-            <div className="detalle-item">
-
-              <span>Acceso AnyDesk</span>
-
-              <strong>
-                {mostrar(
-                  equipo.ACCESO_ANYDESK
-                )}
-              </strong>
-
-            </div>
-
-
-            <div className="detalle-item">
-
-              <span>Contraseña AnyDesk</span>
-
-              <strong>
-                {mostrar(
-                  equipo.CONTRASEÑA_ANYDESK
-                )}
-              </strong>
-
-            </div>
-
-          </div>
-
-        )}
-
-<LicenciasEquipoPanel idEquipo ={equipo.id}/>
+        <LicenciasEquipoPanel idEquipo={equipo.id} />
 
         {/* ======================================
             ESTADO
@@ -891,8 +895,8 @@ const debeMostrarNuevaColumna = (item) => {
               {equipo.NUM_RESPONSIVA
 
                 ? `RESP-${String(
-                    equipo.NUM_RESPONSIVA
-                  ).padStart(5, "0")}`
+                  equipo.NUM_RESPONSIVA
+                ).padStart(5, "0")}`
 
                 : "N/A"
 
@@ -904,12 +908,11 @@ const debeMostrarNuevaColumna = (item) => {
 
         </div>
 
-
         {/* ======================================
             HISTORIAL RESPONSIVAS
         ====================================== */}
-
-        <div className="card">
+{mostrarHistorialResponsivas&&(
+          <div className="card">
 
           <h2>Historial de responsivas</h2>
 
@@ -956,35 +959,32 @@ const debeMostrarNuevaColumna = (item) => {
           )}
 
         </div>
+)}
+        {mostrarFoto && (
+
+          <div className="card card-foto">
+
+            <h2>Foto del equipo</h2>
 
 
-        {/* ======================================
-            FOTO
-        ====================================== */}
+            {equipo.FOTO && (
 
-        <div className="card card-foto">
+              <div className="contenedor-foto-detalle">
 
-          <h2>Foto del equipo</h2>
+                <img
+                  src={`data:image/png;base64,${equipo.FOTO}`}
+                  alt="Equipo"
+                  width={250}
+                  height={250}
+                  className="foto-equipo"
+                />
 
+              </div>
 
-          {equipo.FOTO && (
+            )}
 
-            <div className="contenedor-foto-detalle">
-
-              <img
-                src={`data:image/png;base64,${equipo.FOTO}`}
-                alt="Equipo"
-                width={250}
-                height={250}
-                className="foto-equipo"
-              />
-
-            </div>
-
-          )}
-
-        </div>
-
+          </div>
+        )}
 
         {/* ======================================
             COMENTARIOS
@@ -1011,7 +1011,4 @@ const debeMostrarNuevaColumna = (item) => {
   );
 
 }
-
-
 export default InventarioDetallePage;
-
