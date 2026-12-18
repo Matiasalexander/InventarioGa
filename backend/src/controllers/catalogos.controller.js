@@ -57,6 +57,20 @@ const restaurantes = await pool.request().query(`
       ORDER BY ma.Marca, me.Mod_esp
     `);
 
+    //consulta para obtener modelos predeterminados
+    const modelosPredeterminados = await pool.request().query(
+      `
+  SELECT
+    mo.id AS id_relacion,
+    mo.id_tequipo,
+    mo.id_marca,
+    mo.id_modelos,
+    me.Mod_esp AS Modelo
+  FROM Modelos mo
+  INNER JOIN modesp me ON mo.id_modelos = me.id
+  WHERE mo.id IN (117, 118)
+`
+    );
     const estatus = await pool.request().query(`
       SELECT 
         Id,
@@ -146,7 +160,9 @@ roles: roles.recordset,
       modelosEspeciales: modelosEspeciales.recordset,
       memoriasRam: memoriasRam.recordset,
       discoDuro: discoDuro.recordset,
-      sistemasOperativos: sistemasOperativos.recordset
+      sistemasOperativos: sistemasOperativos.recordset,
+      //recordset para modelos predeterminados
+      modelosPredeterminados: modelosPredeterminados.recordset
     });
 
   } catch (error) {

@@ -848,6 +848,51 @@ const omitirDatosAccesos =
       return;
     }
 
+// -----------------------------------------
+// TIPO DE EQUIPO
+// -----------------------------------------
+if (name === "ID_TIPO_EQUIPO") {
+
+  const configuracionPredeterminada =
+    catalogos.modelosPredeterminados?.find(
+      (item) =>
+        String(item.id_tequipo) === String(value)
+    );
+
+  // Aplicar valores predeterminados únicamente al registrar
+  if (configuracionPredeterminada && !esEdicion) {
+
+    const marcaId = String(
+      configuracionPredeterminada.id_marca
+    );
+
+    const modelosDisponibles =
+      catalogos.modelos.filter(
+        (item) =>
+          String(item.id_marca) === marcaId
+      );
+
+    setModelosFiltrados(modelosDisponibles);
+
+    setFormulario((prev) => ({
+      ...prev,
+      ID_TIPO_EQUIPO: value,
+      ID_MARCA: marcaId,
+      MODELO: configuracionPredeterminada.Modelo
+    }));
+
+    return;
+  }
+
+  // Comportamiento normal para los demás tipos
+  setFormulario((prev) => ({
+    ...prev,
+    ID_TIPO_EQUIPO: value
+  }));
+
+  return;
+}
+
     // -----------------------------------------
     // MARCA
     // -----------------------------------------
