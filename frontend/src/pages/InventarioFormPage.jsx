@@ -48,7 +48,7 @@ import {
   tieneCampoEquipo,
   requiereIP,
   permiteAccesosRemotos,
-  permiteOmitirAccesosRemotos
+  permiteOmitirAccesosRemotos, permiteOmitirFechaGarantia
 } from "../config/equiposConfig";
 
 import "../styles/InventarioFormPage.css";
@@ -311,6 +311,9 @@ const mostrarAccesos =
 
 const puedeOmitirAccesos =
   permiteOmitirAccesosRemotos(configEquipo);
+
+const puedeOmitirGarantia =
+  permiteOmitirFechaGarantia(configEquipo);
 
 const omitirDatosAccesos =
   puedeOmitirAccesos && omitirAccesosRemotos;
@@ -1064,15 +1067,18 @@ if (name === "ID_TIPO_EQUIPO") {
     // FECHA DE GARANTÍA
     // -----------------------------------------
 
-    if (!formulario.FECHA_GARANTIA) {
-      mostrarMensajeModal(
-        "warning",
-        "Datos incompletos",
-        "Ingresa la fecha de garantía."
-      );
+   if (
+  !puedeOmitirGarantia &&
+  !formulario.FECHA_GARANTIA
+) {
+  mostrarMensajeModal(
+    "warning",
+    "Datos incompletos",
+    "Ingresa la fecha de garantía."
+  );
 
-      return false;
-    }
+  return false;
+}
 
     // -----------------------------------------
     // MARCA
@@ -2534,7 +2540,7 @@ CONTRASENA_ANYDESK:
                 <div className="campo-form">
 
                   <label>
-                    Fecha de vencimiento de garantía <strong>*</strong>
+                    Fecha de vencimiento de garantía {!puedeOmitirGarantia && <strong>*</strong>}
                   </label>
 
                   <input

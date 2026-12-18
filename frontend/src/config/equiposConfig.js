@@ -12,7 +12,7 @@ const CAMPOS_IMPRESORA = Object.freeze(["TIPO_IMPRESORA", "CONEXION"]);
 
 const definirEquipo = (nombre, campos, mostrarIP, mostrarAccesos, opciones={}) =>
   Object.freeze({
-    nombre, campos, mostrarIP, mostrarAccesos, permiteOmitirAccesos: false,
+    nombre, campos, mostrarIP, mostrarAccesos, permiteOmitirAccesos: false, permiteOmitirGarantia: false,
     //aqui definidmos las secciondes del detalle.
   mostrarResponsiva: true, mostrarFechasGarantia: true, mostrarHistorialResponsivas: true, mostrarFoto: true,
   ...opciones,
@@ -34,14 +34,25 @@ export const EQUIPOS_CONFIG = Object.freeze({
   38: definirEquipo("Servidor", ESPECIFICACIONES_COMPLETAS, true, true),
   39: definirEquipo(
     "Servidor XETUX", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
-      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true, permiteOmitirGarantia: true
     }
   ),
   40: definirEquipo(
     "Servidor Simphony", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
-      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true, permiteOmitirGarantia: true
     }
-  )
+  ),
+   41: definirEquipo(
+    "Pos Nassau", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true, permiteOmitirGarantia: true
+    }
+  ),
+  42: definirEquipo(
+    "Pos CK", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true, permiteOmitirGarantia: true
+    }
+  ),
+
 });
 
 const CONEXIONES_CON_IP = new Set(["WIFI", "ETHERNET", "SERIAL Y ETHERNET"]);
@@ -66,8 +77,10 @@ export const requiereIP = (config, conexion) => {
   return config.mostrarIP === true;
 };
 
-//FUNCIONALIDADES RELACIONADAS CON LOS ACCESOS REMOTOS
+//FUNCIONALIDADES RELACIONADAS CON LOS ACCESOS REMOTOS - HELPERS
 export const permiteAccesosRemotos = (config) =>
   config?.mostrarAccesos === true;
 export const permiteOmitirAccesosRemotos = (config) => 
   config?.permiteOmitirAccesos === true;
+export const permiteOmitirFechaGarantia = (config)=>
+  config?.permiteOmitirGarantia === true;
