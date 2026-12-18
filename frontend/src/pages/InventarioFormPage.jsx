@@ -48,6 +48,7 @@ import {
   tieneCampoEquipo,
   requiereIP,
   permiteAccesosRemotos,
+  permiteOmitirAccesosRemotos
 } from "../config/equiposConfig";
 
 import "../styles/InventarioFormPage.css";
@@ -294,12 +295,25 @@ function InventarioFormPage({
   // =========================================================
   // REGLAS CENTRALIZADAS DEL TIPO DE EQUIPO
   // =========================================================
-  const configEquipo = obtenerConfigEquipo(formulario.ID_TIPO_EQUIPO);
-  const mostrarEspecificaciones = tieneEspecificacionesTecnicas(configEquipo);
-  const esImpresora = tieneCampoEquipo(configEquipo, "TIPO_IMPRESORA");
-  const mostrarIP = requiereIP(configEquipo, formulario.CONEXION);
-  const mostrarAccesos = permiteAccesosRemotos(configEquipo);
-  const esTableta = [13, 14].includes(Number(formulario.ID_TIPO_EQUIPO));
+const configEquipo = obtenerConfigEquipo(formulario.ID_TIPO_EQUIPO);
+
+const mostrarEspecificaciones =
+  tieneEspecificacionesTecnicas(configEquipo);
+
+const esImpresora =
+  tieneCampoEquipo(configEquipo, "TIPO_IMPRESORA");
+
+const mostrarIP =
+  requiereIP(configEquipo, formulario.CONEXION);
+
+const mostrarAccesos =
+  permiteAccesosRemotos(configEquipo);
+
+const puedeOmitirAccesos =
+  permiteOmitirAccesosRemotos(configEquipo);
+
+const omitirDatosAccesos =
+  puedeOmitirAccesos && omitirAccesosRemotos;
 
   // =========================================================
   // CARGAR CORREO
@@ -1171,7 +1185,7 @@ function InventarioFormPage({
 
     // Los accesos son obligatorios únicamente para tabletas,
     // excepto cuando se marca explícitamente la omisión.
-    if (esTableta && !omitirAccesosRemotos) {
+    if (puedeOmitirAccesos && !omitirAccesosRemotos) {
       const campos = [
         ["ACCESO_TEAM_VIEWER", "ID de TeamViewer"],
         ["CONTRASEÑA_TEAM_VIEWER", "contraseña de TeamViewer"],
@@ -1636,17 +1650,17 @@ function InventarioFormPage({
         CORREO:
           correo,
 
-        ACCESO_TEAM_VIEWER:
-          esTableta && omitirAccesosRemotos ? "" : formulario.ACCESO_TEAM_VIEWER,
+       ACCESO_TEAM_VIEWER:
+  omitirDatosAccesos ? "" : formulario.ACCESO_TEAM_VIEWER,
 
-        CONTRASENA_TEAM_VIEWER:
-          esTableta && omitirAccesosRemotos ? "" : formulario.CONTRASEÑA_TEAM_VIEWER,
+CONTRASENA_TEAM_VIEWER:
+  omitirDatosAccesos ? "" : formulario.CONTRASEÑA_TEAM_VIEWER,
 
-        ACCESO_ANYDESK:
-          esTableta && omitirAccesosRemotos ? "" : formulario.ACCESO_ANYDESK,
+ACCESO_ANYDESK:
+  omitirDatosAccesos ? "" : formulario.ACCESO_ANYDESK,
 
-        CONTRASENA_ANYDESK:
-          esTableta && omitirAccesosRemotos ? "" : formulario.CONTRASEÑA_ANYDESK,
+CONTRASENA_ANYDESK:
+  omitirDatosAccesos ? "" : formulario.CONTRASEÑA_ANYDESK,
 
         COMENTARIO:
           formulario.COMENTARIO
@@ -3024,23 +3038,27 @@ function InventarioFormPage({
                     ACCESOS
                 ========================================= */}
 
-                {mostrarAccesos && (
+            {mostrarAccesos && (
+  <>
+    {puedeOmitirAccesos && (
+      <div className="campo-form">
+        <label className="accesos-omitir-label">
+          <input
+            type="checkbox"
+            checked={omitirAccesosRemotos}
+            onChange={(e) =>
+              setOmitirAccesosRemotos(e.target.checked)
+            }
+          />
+          Omitir accesos remotos (no disponibles / no aplican)
+        </label>
 
-                  <>
-                    {esTableta && (
-                      <div className="campo-form">
-                        <label className="accesos-omitir-label">
-                          <input
-                            type="checkbox"
-                            checked={omitirAccesosRemotos}
-                            onChange={(e) => setOmitirAccesosRemotos(e.target.checked)}
-                          />
-                          Omitir accesos remotos (no disponibles / no aplican)
-                        </label>
-                        <small>Si omites los accesos, los cuatro datos se guardarán vacíos.</small>
-                      </div>
-                    )}
-                    {(!esTableta || !omitirAccesosRemotos) && (
+        <small>
+          Si omites los accesos, los cuatro datos se guardarán vacíos.
+        </small>
+      </div>
+    )}
+                    {(!puedeOmitirAccesos || !omitirAccesosRemotos) && (
                       <>
 
                     <div className="campo-form">

@@ -12,7 +12,7 @@ const CAMPOS_IMPRESORA = Object.freeze(["TIPO_IMPRESORA", "CONEXION"]);
 
 const definirEquipo = (nombre, campos, mostrarIP, mostrarAccesos, opciones={}) =>
   Object.freeze({
-    nombre, campos, mostrarIP, mostrarAccesos,
+    nombre, campos, mostrarIP, mostrarAccesos, permiteOmitirAccesos: false,
     //aqui definidmos las secciondes del detalle.
   mostrarResponsiva: true, mostrarFechasGarantia: true, mostrarHistorialResponsivas: true, mostrarFoto: true,
   ...opciones,
@@ -24,8 +24,8 @@ export const EQUIPOS_CONFIG = Object.freeze({
   3: definirEquipo("Impresora", CAMPOS_IMPRESORA, "segunConexion", false),
   4: definirEquipo("Pantalla POS", SIN_ESPECIFICACIONES, false, true),
   7: definirEquipo("Workstation POS", ESPECIFICACIONES_COMPLETAS, true, true),
-  13: definirEquipo("Tablet POS", ESPECIFICACIONES_COMPLETAS, true, true),
-  14: definirEquipo("Tablet", ESPECIFICACIONES_COMPLETAS, false, true),
+  13: definirEquipo("Tablet POS", ESPECIFICACIONES_COMPLETAS, true, true, {permiteOmitirAccesos: true}),
+  14: definirEquipo("Tablet", ESPECIFICACIONES_COMPLETAS, false, true, {permiteOmitirAccesos: true}),
   15: definirEquipo("Teléfono", ESPECIFICACIONES_COMPLETAS, false, false),
   17: definirEquipo("Switch", SIN_ESPECIFICACIONES, true, false),
   19: definirEquipo("Access Point", SIN_ESPECIFICACIONES, true, false),
@@ -34,7 +34,12 @@ export const EQUIPOS_CONFIG = Object.freeze({
   38: definirEquipo("Servidor", ESPECIFICACIONES_COMPLETAS, true, true),
   39: definirEquipo(
     "Servidor XETUX", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
-      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false,
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true
+    }
+  ),
+  40: definirEquipo(
+    "Servidor Simphony", SIN_ESPECIFICACIONES, true, true, {mostrarAccesos: true,
+      mostrarResponsiva: false, mostrarFechasGarantia: false, mostrarHistorialResponsivas: false, mostrarFoto: false, permiteOmitirAccesos: true
     }
   )
 });
@@ -61,5 +66,8 @@ export const requiereIP = (config, conexion) => {
   return config.mostrarIP === true;
 };
 
+//FUNCIONALIDADES RELACIONADAS CON LOS ACCESOS REMOTOS
 export const permiteAccesosRemotos = (config) =>
   config?.mostrarAccesos === true;
+export const permiteOmitirAccesosRemotos = (config) => 
+  config?.permiteOmitirAccesos === true;
