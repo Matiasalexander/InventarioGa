@@ -103,8 +103,8 @@ function InventarioFormPage({
   const [licenciaDesvinculando, setLicenciaDesvinculando] = useState(null);
 
   //función para abrir detalle
-  const abrirDetalleLicencia = (idLicencia)=> {
-    if(!idLicencia) return;
+  const abrirDetalleLicencia = (idLicencia) => {
+    if (!idLicencia) return;
     setIdLicenciaDetalle(idLicencia);
   };
   //ESTADOS DEL QR
@@ -169,7 +169,8 @@ function InventarioFormPage({
     modelosProcesador: [],
     memoriasRam: [],
     discoDuro: [],
-    sistemasOperativos: []
+    sistemasOperativos: [],
+    revenueCenters: []
   });
 
   const [modelosFiltrados, setModelosFiltrados] =
@@ -193,6 +194,7 @@ function InventarioFormPage({
     LOCALIDAD: "",
     UBICACION: "",
     CODIGO_UNIDAD: "",
+    ID_REVENUE_CENTER: "",
 
     ID_TIPO_EQUIPO: "",
     NOMBRE_EQUIPO: "",
@@ -289,34 +291,33 @@ function InventarioFormPage({
 
 
   const esCelebrationKeyFreeport =
-    normalizarTexto(restauranteSeleccionado?.Restaurante) ===
-    "CELEBRATION KEY" &&
+    Number(formulario.ID_RESTAURANTE) === 15 &&
     normalizarTexto(formulario.LOCALIDAD) === "FREEPORT";
   // =========================================================
   // REGLAS CENTRALIZADAS DEL TIPO DE EQUIPO
   // =========================================================
-const configEquipo = obtenerConfigEquipo(formulario.ID_TIPO_EQUIPO);
+  const configEquipo = obtenerConfigEquipo(formulario.ID_TIPO_EQUIPO);
 
-const mostrarEspecificaciones =
-  tieneEspecificacionesTecnicas(configEquipo);
+  const mostrarEspecificaciones =
+    tieneEspecificacionesTecnicas(configEquipo);
 
-const esImpresora =
-  tieneCampoEquipo(configEquipo, "TIPO_IMPRESORA");
+  const esImpresora =
+    tieneCampoEquipo(configEquipo, "TIPO_IMPRESORA");
 
-const mostrarIP =
-  requiereIP(configEquipo, formulario.CONEXION);
+  const mostrarIP =
+    requiereIP(configEquipo, formulario.CONEXION);
 
-const mostrarAccesos =
-  permiteAccesosRemotos(configEquipo);
+  const mostrarAccesos =
+    permiteAccesosRemotos(configEquipo);
 
-const puedeOmitirAccesos =
-  permiteOmitirAccesosRemotos(configEquipo);
+  const puedeOmitirAccesos =
+    permiteOmitirAccesosRemotos(configEquipo);
 
-const puedeOmitirGarantia =
-  permiteOmitirFechaGarantia(configEquipo);
+  const puedeOmitirGarantia =
+    permiteOmitirFechaGarantia(configEquipo);
 
-const omitirDatosAccesos =
-  puedeOmitirAccesos && omitirAccesosRemotos;
+  const omitirDatosAccesos =
+    puedeOmitirAccesos && omitirAccesosRemotos;
 
   // =========================================================
   // CARGAR CORREO
@@ -436,7 +437,7 @@ const omitirDatosAccesos =
     setOmitirAccesosRemotos(
       [13, 14].includes(Number(equipo.ID_TIPO_EQUIPO)) &&
       ![equipo.ACCESO_TEAM_VIEWER, equipo.CONTRASEÑA_TEAM_VIEWER,
-        equipo.ACCESO_ANYDESK, equipo.CONTRASEÑA_ANYDESK]
+      equipo.ACCESO_ANYDESK, equipo.CONTRASEÑA_ANYDESK]
         .some((dato) => String(dato ?? "").trim())
     );
 
@@ -453,6 +454,7 @@ const omitirDatosAccesos =
       UBICACION:
         equipo.UBICACION || "",
       CODIGO_UNIDAD: equipo.CODIGO_UNIDAD || "",
+      ID_REVENUE_CENTER: equipo.ID_REVENUE_CENTER || "",
 
       ID_TIPO_EQUIPO:
         equipo.ID_TIPO_EQUIPO || "",
@@ -795,6 +797,7 @@ const omitirDatosAccesos =
 
         ID_UNIDAD:
           "",
+        ID_REVENUE_CENTER: "",
 
         LOCALIDAD:
           "",
@@ -832,7 +835,7 @@ const omitirDatosAccesos =
 
         ID_UNIDAD:
           value,
-
+ID_REVENUE_CENTER: "",
         LOCALIDAD:
           unidadSeleccionada?.localidad ||
           "",
@@ -851,50 +854,50 @@ const omitirDatosAccesos =
       return;
     }
 
-// -----------------------------------------
-// TIPO DE EQUIPO
-// -----------------------------------------
-if (name === "ID_TIPO_EQUIPO") {
+    // -----------------------------------------
+    // TIPO DE EQUIPO
+    // -----------------------------------------
+    if (name === "ID_TIPO_EQUIPO") {
 
-  const configuracionPredeterminada =
-    catalogos.modelosPredeterminados?.find(
-      (item) =>
-        String(item.id_tequipo) === String(value)
-    );
+      const configuracionPredeterminada =
+        catalogos.modelosPredeterminados?.find(
+          (item) =>
+            String(item.id_tequipo) === String(value)
+        );
 
-  // Aplicar valores predeterminados únicamente al registrar
-  if (configuracionPredeterminada && !esEdicion) {
+      // Aplicar valores predeterminados únicamente al registrar
+      if (configuracionPredeterminada && !esEdicion) {
 
-    const marcaId = String(
-      configuracionPredeterminada.id_marca
-    );
+        const marcaId = String(
+          configuracionPredeterminada.id_marca
+        );
 
-    const modelosDisponibles =
-      catalogos.modelos.filter(
-        (item) =>
-          String(item.id_marca) === marcaId
-      );
+        const modelosDisponibles =
+          catalogos.modelos.filter(
+            (item) =>
+              String(item.id_marca) === marcaId
+          );
 
-    setModelosFiltrados(modelosDisponibles);
+        setModelosFiltrados(modelosDisponibles);
 
-    setFormulario((prev) => ({
-      ...prev,
-      ID_TIPO_EQUIPO: value,
-      ID_MARCA: marcaId,
-      MODELO: configuracionPredeterminada.Modelo
-    }));
+        setFormulario((prev) => ({
+          ...prev,
+          ID_TIPO_EQUIPO: value,
+          ID_MARCA: marcaId,
+          MODELO: configuracionPredeterminada.Modelo
+        }));
 
-    return;
-  }
+        return;
+      }
 
-  // Comportamiento normal para los demás tipos
-  setFormulario((prev) => ({
-    ...prev,
-    ID_TIPO_EQUIPO: value
-  }));
+      // Comportamiento normal para los demás tipos
+      setFormulario((prev) => ({
+        ...prev,
+        ID_TIPO_EQUIPO: value
+      }));
 
-  return;
-}
+      return;
+    }
 
     // -----------------------------------------
     // MARCA
@@ -1067,18 +1070,18 @@ if (name === "ID_TIPO_EQUIPO") {
     // FECHA DE GARANTÍA
     // -----------------------------------------
 
-   if (
-  !puedeOmitirGarantia &&
-  !formulario.FECHA_GARANTIA
-) {
-  mostrarMensajeModal(
-    "warning",
-    "Datos incompletos",
-    "Ingresa la fecha de garantía."
-  );
+    if (
+      !puedeOmitirGarantia &&
+      !formulario.FECHA_GARANTIA
+    ) {
+      mostrarMensajeModal(
+        "warning",
+        "Datos incompletos",
+        "Ingresa la fecha de garantía."
+      );
 
-  return false;
-}
+      return false;
+    }
 
     // -----------------------------------------
     // MARCA
@@ -1624,7 +1627,9 @@ if (name === "ID_TIPO_EQUIPO") {
         CODIGO_UNIDAD: esCelebrationKeyFreeport
           ? formulario.CODIGO_UNIDAD.trim()
           : null,
-
+ID_REVENUE_CENTER: esCelebrationKeyFreeport
+  ? formulario.ID_REVENUE_CENTER || null
+  : null,
         UBICACION:
           esCorporativoCancun
             ? "NA"
@@ -1701,17 +1706,17 @@ if (name === "ID_TIPO_EQUIPO") {
         CORREO:
           correo,
 
-       ACCESO_TEAM_VIEWER:
-  omitirDatosAccesos ? "" : formulario.ACCESO_TEAM_VIEWER,
+        ACCESO_TEAM_VIEWER:
+          omitirDatosAccesos ? "" : formulario.ACCESO_TEAM_VIEWER,
 
-CONTRASENA_TEAM_VIEWER:
-  omitirDatosAccesos ? "" : formulario.CONTRASEÑA_TEAM_VIEWER,
+        CONTRASENA_TEAM_VIEWER:
+          omitirDatosAccesos ? "" : formulario.CONTRASEÑA_TEAM_VIEWER,
 
-ACCESO_ANYDESK:
-  omitirDatosAccesos ? "" : formulario.ACCESO_ANYDESK,
+        ACCESO_ANYDESK:
+          omitirDatosAccesos ? "" : formulario.ACCESO_ANYDESK,
 
-CONTRASENA_ANYDESK:
-  omitirDatosAccesos ? "" : formulario.CONTRASEÑA_ANYDESK,
+        CONTRASENA_ANYDESK:
+          omitirDatosAccesos ? "" : formulario.CONTRASEÑA_ANYDESK,
 
         COMENTARIO:
           formulario.COMENTARIO
@@ -2276,6 +2281,31 @@ CONTRASENA_ANYDESK:
                           )
                         )}
 
+                      </select>
+                    </div>
+
+                    <div className="campo-form">
+                      <label>Revenue Center</label>
+
+                      <select
+                        name="ID_REVENUE_CENTER"
+                        value={formulario.ID_REVENUE_CENTER}
+                        onChange={manejarCambio}
+                      >
+                        <option value="">
+                          Sin Revenue Center
+                        </option>
+
+                        {(catalogos.revenueCenters || []).map(
+                          (revenueCenter) => (
+                            <option
+                              key={revenueCenter.id}
+                              value={revenueCenter.id}
+                            >
+                              {revenueCenter.nombre}
+                            </option>
+                          )
+                        )}
                       </select>
                     </div>
 
@@ -3089,112 +3119,112 @@ CONTRASENA_ANYDESK:
                     ACCESOS
                 ========================================= */}
 
-            {mostrarAccesos && (
-  <>
-    {puedeOmitirAccesos && (
-      <div className="campo-form">
-        <label className="accesos-omitir-label">
-          <input
-            type="checkbox"
-            checked={omitirAccesosRemotos}
-            onChange={(e) =>
-              setOmitirAccesosRemotos(e.target.checked)
-            }
-          />
-          Omitir accesos remotos (no disponibles / no aplican)
-        </label>
+                {mostrarAccesos && (
+                  <>
+                    {puedeOmitirAccesos && (
+                      <div className="campo-form">
+                        <label className="accesos-omitir-label">
+                          <input
+                            type="checkbox"
+                            checked={omitirAccesosRemotos}
+                            onChange={(e) =>
+                              setOmitirAccesosRemotos(e.target.checked)
+                            }
+                          />
+                          Omitir accesos remotos (no disponibles / no aplican)
+                        </label>
 
-        <small>
-          Si omites los accesos, los cuatro datos se guardarán vacíos.
-        </small>
-      </div>
-    )}
+                        <small>
+                          Si omites los accesos, los cuatro datos se guardarán vacíos.
+                        </small>
+                      </div>
+                    )}
                     {(!puedeOmitirAccesos || !omitirAccesosRemotos) && (
                       <>
 
-                    <div className="campo-form">
+                        <div className="campo-form">
 
-                      <label>
-                        Acceso TeamViewer
-                      </label>
+                          <label>
+                            Acceso TeamViewer
+                          </label>
 
-                      <input
-                        type="number"
-                        name="ACCESO_TEAM_VIEWER"
-                        placeholder="Acceso TeamViewer"
-                        value={
-                          formulario.ACCESO_TEAM_VIEWER
-                        }
-                        onChange={
-                          manejarCambio
-                        }
-                      />
+                          <input
+                            type="number"
+                            name="ACCESO_TEAM_VIEWER"
+                            placeholder="Acceso TeamViewer"
+                            value={
+                              formulario.ACCESO_TEAM_VIEWER
+                            }
+                            onChange={
+                              manejarCambio
+                            }
+                          />
 
-                    </div>
+                        </div>
 
-                    <div className="campo-form">
+                        <div className="campo-form">
 
-                      <label>
-                        Contraseña TeamViewer
-                      </label>
+                          <label>
+                            Contraseña TeamViewer
+                          </label>
 
-                      <input
-                        name="CONTRASEÑA_TEAM_VIEWER"
-                        placeholder="Contraseña TeamViewer"
-                        value={
-                          formulario.CONTRASEÑA_TEAM_VIEWER
-                        }
-                        disabled={
-                          !formulario.ACCESO_TEAM_VIEWER
-                        }
-                        onChange={
-                          manejarCambio
-                        }
-                      />
+                          <input
+                            name="CONTRASEÑA_TEAM_VIEWER"
+                            placeholder="Contraseña TeamViewer"
+                            value={
+                              formulario.CONTRASEÑA_TEAM_VIEWER
+                            }
+                            disabled={
+                              !formulario.ACCESO_TEAM_VIEWER
+                            }
+                            onChange={
+                              manejarCambio
+                            }
+                          />
 
-                    </div>
+                        </div>
 
-                    <div className="campo-form">
+                        <div className="campo-form">
 
-                      <label>
-                        Acceso AnyDesk
-                      </label>
+                          <label>
+                            Acceso AnyDesk
+                          </label>
 
-                      <input
-                        type="number"
-                        name="ACCESO_ANYDESK"
-                        placeholder="Acceso AnyDesk"
-                        value={
-                          formulario.ACCESO_ANYDESK
-                        }
-                        onChange={
-                          manejarCambio
-                        }
-                      />
+                          <input
+                            type="number"
+                            name="ACCESO_ANYDESK"
+                            placeholder="Acceso AnyDesk"
+                            value={
+                              formulario.ACCESO_ANYDESK
+                            }
+                            onChange={
+                              manejarCambio
+                            }
+                          />
 
-                    </div>
+                        </div>
 
-                    <div className="campo-form">
+                        <div className="campo-form">
 
-                      <label>
-                        Contraseña AnyDesk
-                      </label>
+                          <label>
+                            Contraseña AnyDesk
+                          </label>
 
-                      <input
-                        name="CONTRASEÑA_ANYDESK"
-                        placeholder="Contraseña AnyDesk"
-                        value={
-                          formulario.CONTRASEÑA_ANYDESK
-                        }
-                        disabled={
-                          !formulario.ACCESO_ANYDESK
-                        }
-                        onChange={
-                          manejarCambio
-                        }
-                      />
+                          <input
+                            name="CONTRASEÑA_ANYDESK"
+                            placeholder="Contraseña AnyDesk"
+                            value={
+                              formulario.CONTRASEÑA_ANYDESK
+                            }
+                            disabled={
+                              !formulario.ACCESO_ANYDESK
+                            }
+                            onChange={
+                              manejarCambio
+                            }
+                          />
 
-                    </div>
+                        </div>
 
                       </>
                     )}
@@ -3696,7 +3726,7 @@ CONTRASENA_ANYDESK:
                             Agregar licencias al equipo
                             {" "}
                             ({licenciasDisponibles.length} opciones)
-                            
+
                           </span>
 
                           <span aria-hidden="true">
@@ -3714,7 +3744,7 @@ CONTRASENA_ANYDESK:
                               </p>
                             ) : (
                               licenciasDisponibles.map(licencia => {
-                                
+
                                 const idLicencia =
                                   Number(licencia.ID_LICENCIA);
 
@@ -3795,29 +3825,29 @@ CONTRASENA_ANYDESK:
                                             Solo para desarrollo y pruebas
                                           </small>
                                         )}<br></br>
-                                                                             <button
-        type="button"
-        className="btn-ver-detalle-licencia"
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          setIdLicenciaDetalle(idLicencia);
-        }}
-        aria-label={
-          `Ver detalles de ${licencia.SOFTWARE} ${licencia.VERSION}`
-        }
-      >
-        Ver detalles
-      </button>
+                                      <button
+                                        type="button"
+                                        className="btn-ver-detalle-licencia"
+                                        onClick={(event) => {
+                                          event.preventDefault();
+                                          event.stopPropagation();
+                                          setIdLicenciaDetalle(idLicencia);
+                                        }}
+                                        aria-label={
+                                          `Ver detalles de ${licencia.SOFTWARE} ${licencia.VERSION}`
+                                        }
+                                      >
+                                        Ver detalles
+                                      </button>
                                     </span>
 
                                   </label>
-                                  
-                                  
+
+
                                 );
                               })
                             )}
-                            
+
                           </div>
                         )}
 
@@ -3957,11 +3987,11 @@ CONTRASENA_ANYDESK:
 
         </form>
         {idLicenciaDetalle !== null && (
-  <LicenciaDetalleModal
-    idLicencia={idLicenciaDetalle}
-    onCerrar={() => setIdLicenciaDetalle(null)}
-  />
-)}
+          <LicenciaDetalleModal
+            idLicencia={idLicenciaDetalle}
+            onCerrar={() => setIdLicenciaDetalle(null)}
+          />
+        )}
 
       </div>
 

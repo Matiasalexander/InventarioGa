@@ -169,6 +169,55 @@ const convertirIdUnidad = (valor) => {
   return idUnidad;
 };
 
+const validarRevenueCenter = async(
+  pool, idUnidad, valorRevenueCenter
+) => {
+  if(
+    valorRevenueCenter === undefined || valorRevenueCenter === null
+    || String(valorRevenueCenter).trim() === ""
+  ) {
+    return {
+      valido: true,
+      id: null
+    };
+  }
+  const idRevenueCenter = Number(valorRevenueCenter);
+  if (!Number.isInteger(idRevenueCenter)||idRevenueCenter<=0){
+    return{
+      valido: false,
+      mensaje: "El Revenue Center seleccionado no es válido."
+    };
+  }
+  const resultado = await pool
+    .request()
+    .input("ID_UNIDAD", sql.Int, idUnidad)
+    .input("ID_REVENUE_CENTER", sql.Int, idRevenueCenter)
+     .query(`
+      SELECT
+        u.id,
+        u.id_marca,
+        u.Ubicacion,
+        rc.id AS ID_REVENUE_CENTER
+      FROM Unidades u
+      INNER JOIN RevenueCenters rc
+        ON rc.id = @ID_REVENUE_CENTER
+      WHERE u.id = @ID_UNIDAD
+        AND u.id_marca = 15
+        AND UPPER(LTRIM(RTRIM(u.Ubicacion))) = 'FREEPORT'
+        AND rc.ACTIVO = 1
+    `);
+    if (resultado.recordset.length===0) {
+      return{
+        valido: false,
+        mensaje: "El Revenue Center no existe, está inactivo o no correcponde a CK"
+      };
+    }
+    return {
+      valido: true,
+      id: idRevenueCenter
+    };
+};
+
 const puedeAccederUnidad = (
   permisos,
   idUnidad
@@ -560,7 +609,9 @@ const obtenerInventarioPorId = async (
 
         m.Marca AS MARCA,
 
-        e.Estatus_equipo AS ESTATUS
+        e.Estatus_equipo AS ESTATUS,
+
+        rc.NOMBRE AS REVENUE_CENTER
 
       FROM INVENTARIO_M i
 
@@ -593,6 +644,9 @@ const obtenerInventarioPorId = async (
 
       LEFT JOIN Estatus e
         ON i.ID_ESTATUS = e.Id
+
+      LEFT JOIN RevenueCenters rc
+    ON i.ID_REVENUE_CENTER = rc.id
 
       WHERE ${condiciones.join(" AND ")}
     `);
@@ -646,6 +700,7 @@ const crearInventario = async (
 
     const {
       ID_UNIDAD,
+      ID_REVENUE_CENTER,
       LOCALIDAD,
       UBICACION,
       CODIGO_UNIDAD,
@@ -708,6 +763,15 @@ const crearInventario = async (
     }
 
     const pool = await poolPromise;
+    const validacionRevenueCenter = await validarRevenueCenter(
+      pool, idUnidad, ID_REVENUE_CENTER
+    );
+    if(!validacionRevenueCenter.valido){
+      return res.status(400).json({
+        meesage: validacionRevenueCenter.mensaje
+      });
+    }
+    const idRevenueCenter = validacionRevenueCenter.id;
 
     /* =====================================================
        VALIDAR SISTEMA OPERATIVO
@@ -781,6 +845,11 @@ if (serialNormalizado) {
         "ID_UNIDAD",
         sql.Int,
         idUnidad
+      )
+      .input(
+        "ID_REVENUE_CENTER",
+        sql.Int,
+        idRevenueCenter
       )
       .input(
         "LOCALIDAD",
@@ -916,6 +985,7 @@ if (serialNormalizado) {
       .query(`
         INSERT INTO INVENTARIO_M (
           ID_UNIDAD,
+          ID_REVENUE_CENTER,
           LOCALIDAD,
           UBICACION,
           CODIGO_UNIDAD,
@@ -955,6 +1025,7 @@ if (serialNormalizado) {
         OUTPUT INSERTED.id
         VALUES (
           @ID_UNIDAD,
+          @ID_REVENUE_CENTER,
           @LOCALIDAD,
           @UBICACION,
           @CODIGO_UNIDAD,
@@ -1106,6 +1177,7 @@ const actualizarInventario = async (
 
     const {
       ID_UNIDAD,
+      ID_REVENUE_CENTER,
       LOCALIDAD,
       UBICACION,
       CODIGO_UNIDAD,
@@ -1168,6 +1240,15 @@ const actualizarInventario = async (
     }
 
     const pool = await poolPromise;
+    const validacionRevenueCenter = await validarRevenueCenter(
+      pool, idUnidadNueva, ID_REVENUE_CENTER
+    );
+    if (!validacionRevenueCenter.valido) {
+      return res.status(400).json({
+        meesage: validacionRevenueCenter.mensaje
+      });
+    }
+    const idRevenueCenter = validacionRevenueCenter.id;
 
     /* =====================================================
        VALIDAR SISTEMA OPERATIVO
@@ -1315,6 +1396,11 @@ if (serialNormalizado) {
         idUnidadNueva
       )
       .input(
+        "ID_REVENUE_CENTER",
+        sql.Int,
+        idRevenueCenter
+      )
+      .input(
         "LOCALIDAD",
         LOCALIDAD || null
       )
@@ -1449,6 +1535,7 @@ if (serialNormalizado) {
         SET
           ID_UNIDAD =
             @ID_UNIDAD,
+          ID_REVENUE_CENTER = @ID_REVENUE_CENTER,
 
           LOCALIDAD =
             @LOCALIDAD,

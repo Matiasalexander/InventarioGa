@@ -443,6 +443,15 @@ function InventarioDetallePage() {
 
           </div>
 
+        {debeMostrarNuevaColumna(equipo) && (
+  <div className="detalle-item">
+    <span>Revenue Center</span>
+    <strong>
+      {mostrar(equipo.REVENUE_CENTER)}
+    </strong>
+  </div>
+)}
+
           <div className="detalle-item">
 
             <span>Departamento</span>

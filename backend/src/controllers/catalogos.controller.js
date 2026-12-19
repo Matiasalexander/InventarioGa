@@ -15,7 +15,17 @@ const obtenerCatalogos = async (req, res) => {
   INNER JOIN Restaurantes r ON u.id_marca = r.id_marca
   ORDER BY r.Marca, u.Ubicacion
 `);
-
+//IMPLEMENTACIÓN DE REVENUE CENTERS
+const revenueCenters = await pool.request().query(
+  `
+  SELECT
+    id,
+    NOMBRE AS nombre
+  FROM RevenueCenters
+  WHERE ACTIVO = 1
+  ORDER BY NOMBRE
+`
+);
 // CAMBIO: usamos tabla Restaurantes, no Restaurantesck
 const restaurantes = await pool.request().query(`
   SELECT
@@ -148,6 +158,7 @@ const roles = await pool.request().query(`
     res.json({
       unidades: unidades.recordset,
       restaurantes: restaurantes.recordset,
+      revenueCenters: revenueCenters.recordset,
       tiposEquipo: tiposEquipo.recordset,
       marcas: marcas.recordset,
       modelos: modelos.recordset,
