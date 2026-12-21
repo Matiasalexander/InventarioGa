@@ -16,6 +16,10 @@ const {
   "../services/excel/inventarioExcel.service"
 );
 
+const {
+  esCodigoValidoParaRevenueCenter
+} = require("../config/revenueCenterConfig");
+
 /* =========================================================
    FUNCIONES GENERALES
 ========================================================= */
@@ -169,30 +173,58 @@ const convertirIdUnidad = (valor) => {
   return idUnidad;
 };
 
-const validarRevenueCenter = async(
-  pool, idUnidad, valorRevenueCenter
+
+const validarRevenueCenter = async (
+  pool,
+  idUnidad,
+  valorRevenueCenter,
+  valorCodigoUnidad
 ) => {
-  if(
-    valorRevenueCenter === undefined || valorRevenueCenter === null
-    || String(valorRevenueCenter).trim() === ""
-  ) {
+  const revenueCenterVacio =
+    valorRevenueCenter === undefined ||
+    valorRevenueCenter === null ||
+    String(valorRevenueCenter).trim() === "";
+
+  const codigoUnidadVacio =
+    valorCodigoUnidad === undefined ||
+    valorCodigoUnidad === null ||
+    String(valorCodigoUnidad).trim() === "";
+
+  // Ambos campos son opcionales, pero deben informarse juntos.
+  if (revenueCenterVacio && codigoUnidadVacio) {
     return {
       valido: true,
       id: null
     };
   }
+
+  if (revenueCenterVacio || codigoUnidadVacio) {
+    return {
+      valido: false,
+      mensaje:
+        "Debes seleccionar tanto el Revenue Center como el código de unidad."
+    };
+  }
+
   const idRevenueCenter = Number(valorRevenueCenter);
-  if (!Number.isInteger(idRevenueCenter)||idRevenueCenter<=0){
-    return{
+
+  if (
+    !Number.isInteger(idRevenueCenter) ||
+    idRevenueCenter <= 0
+  ) {
+    return {
       valido: false,
       mensaje: "El Revenue Center seleccionado no es válido."
     };
   }
+
+  // Validar que la unidad sea CK de Freeport
+  // y que el Revenue Center exista y esté activo.
   const resultado = await pool
     .request()
     .input("ID_UNIDAD", sql.Int, idUnidad)
     .input("ID_REVENUE_CENTER", sql.Int, idRevenueCenter)
-     .query(`
+    .query(`
       SELECT
         u.id,
         u.id_marca,
@@ -206,17 +238,35 @@ const validarRevenueCenter = async(
         AND UPPER(LTRIM(RTRIM(u.Ubicacion))) = 'FREEPORT'
         AND rc.ACTIVO = 1
     `);
-    if (resultado.recordset.length===0) {
-      return{
-        valido: false,
-        mensaje: "El Revenue Center no existe, está inactivo o no correcponde a CK"
-      };
-    }
+
+  if (resultado.recordset.length === 0) {
     return {
-      valido: true,
-      id: idRevenueCenter
+      valido: false,
+      mensaje:
+        "El Revenue Center no existe, está inactivo o no corresponde a CK."
     };
+  }
+
+  // Validar la relación entre Revenue Center y código de unidad.
+  const codigoValido = esCodigoValidoParaRevenueCenter(
+    idRevenueCenter,
+    valorCodigoUnidad
+  );
+
+  if (!codigoValido) {
+    return {
+      valido: false,
+      mensaje:
+        "El código de unidad no corresponde al Revenue Center seleccionado."
+    };
+  }
+
+  return {
+    valido: true,
+    id: idRevenueCenter
+  };
 };
+
 
 const puedeAccederUnidad = (
   permisos,
@@ -763,15 +813,19 @@ const crearInventario = async (
     }
 
     const pool = await poolPromise;
-    const validacionRevenueCenter = await validarRevenueCenter(
-      pool, idUnidad, ID_REVENUE_CENTER
-    );
-    if(!validacionRevenueCenter.valido){
-      return res.status(400).json({
-        meesage: validacionRevenueCenter.mensaje
-      });
-    }
-    const idRevenueCenter = validacionRevenueCenter.id;
+const validacionRevenueCenter = await validarRevenueCenter(
+  pool,
+  idUnidad,
+  ID_REVENUE_CENTER,
+  CODIGO_UNIDAD
+);
+   if (!validacionRevenueCenter.valido) {
+  return res.status(400).json({
+    message: validacionRevenueCenter.mensaje
+  });
+}
+
+const idRevenueCenter = validacionRevenueCenter.id;
 
     /* =====================================================
        VALIDAR SISTEMA OPERATIVO
@@ -1240,15 +1294,19 @@ const actualizarInventario = async (
     }
 
     const pool = await poolPromise;
-    const validacionRevenueCenter = await validarRevenueCenter(
-      pool, idUnidadNueva, ID_REVENUE_CENTER
-    );
-    if (!validacionRevenueCenter.valido) {
-      return res.status(400).json({
-        meesage: validacionRevenueCenter.mensaje
-      });
-    }
-    const idRevenueCenter = validacionRevenueCenter.id;
+  const validacionRevenueCenter = await validarRevenueCenter(
+  pool,
+  idUnidadNueva,
+  ID_REVENUE_CENTER,
+  CODIGO_UNIDAD
+);
+if (!validacionRevenueCenter.valido) {
+  return res.status(400).json({
+    message: validacionRevenueCenter.mensaje
+  });
+}
+
+const idRevenueCenter = validacionRevenueCenter.id;
 
     /* =====================================================
        VALIDAR SISTEMA OPERATIVO

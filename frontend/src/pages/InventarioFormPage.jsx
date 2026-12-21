@@ -23,24 +23,40 @@ import {
 } from "../services/licenciasService";
 
 const codigosDisponibles = [
-  "BC1",
-  "CABANAS",
-  "FB1-1",
-  "FB1-2",
-  "FB2-1",
-  "FB2-2",
-  "FB3.1",
-  "FB3.2",
+  "BC1", //pearl cove
+  "CABANAS", // lit cabanas
+  "FB1-1", // Food Hall
+  "FB1-2", // Mingos, long necks
+  "FB2-1", //Calypso Lagoon Bar & Grill
+  "FB2-2", //Starfish lagoon bar and grill
+  "FB3.1", //snack bar 1 blue
+  "FB3.2", //snack bar 2 red
   "FB3.3",
-  "FB4.1",
-  "FB4.2",
-  "FB6",
-  "FB7.1",
-  "FB7.2",
-  "FB12",
-  "RESPALDO",
-  "SITE CK"
+  "FB4.1", //snack bar starfish
+  "FB4.2", //snack bar calypso
+  "FB6", //sunshine wings
+  "FB7.1", //surf and sauce
+  "FB7.2", //gills grill
+  "FB12", //snack shack
+  "RESPALDO", //sin codigo de unidad específico
+  "SITE CK" //sin código de unidad específico
 ];
+
+const codigoRevenueCenters = {
+  "BC1": [14],
+  "FB1-1": [16],
+  "FB1-2": [17, 18],
+  "FB2-1": [19],
+  "FB2-2": [20],
+  "FB3.1": [21],
+  "FB3.2": [22],
+  "FB4.1": [23],
+  "FB4.2": [24],
+  "FB6": [25],
+  "FB7.1": [26],
+  "FB7.2": [27],
+  "FB12": [28]
+};
 
 import {
   obtenerConfigEquipo,
@@ -297,6 +313,8 @@ function InventarioFormPage({
   // REGLAS CENTRALIZADAS DEL TIPO DE EQUIPO
   // =========================================================
   const configEquipo = obtenerConfigEquipo(formulario.ID_TIPO_EQUIPO);
+  const revenueCentersPermitidos =
+  codigoRevenueCenters[formulario.CODIGO_UNIDAD] || [];
 
   const mostrarEspecificaciones =
     tieneEspecificacionesTecnicas(configEquipo);
@@ -835,7 +853,7 @@ function InventarioFormPage({
 
         ID_UNIDAD:
           value,
-ID_REVENUE_CENTER: "",
+        ID_REVENUE_CENTER: "",
         LOCALIDAD:
           unidadSeleccionada?.localidad ||
           "",
@@ -853,6 +871,61 @@ ID_REVENUE_CENTER: "",
 
       return;
     }
+
+ // -----------------------------------------
+// CÓDIGO DE UNIDAD
+// -----------------------------------------
+
+if (name === "CODIGO_UNIDAD") {
+  const revenueCentersPermitidos =
+    codigoRevenueCenters[value] || [];
+
+  setFormulario((prev) => {
+    const revenueCenterActualValido =
+      revenueCentersPermitidos.includes(
+        Number(prev.ID_REVENUE_CENTER)
+      );
+
+    return {
+      ...prev,
+      CODIGO_UNIDAD: value,
+      ID_REVENUE_CENTER:
+        revenueCentersPermitidos.length === 1
+          ? String(revenueCentersPermitidos[0])
+          : revenueCenterActualValido
+            ? prev.ID_REVENUE_CENTER
+            : ""
+    };
+  });
+
+  return;
+}
+
+// -----------------------------------------
+// REVENUE CENTER
+// -----------------------------------------
+
+if (name === "ID_REVENUE_CENTER") {
+  setFormulario((prev) => ({
+    ...prev,
+    ID_REVENUE_CENTER: value
+  }));
+
+  return;
+}
+
+// -----------------------------------------
+// REVENUE CENTER
+// -----------------------------------------
+
+if (name === "ID_REVENUE_CENTER") {
+  setFormulario((prev) => ({
+    ...prev,
+    ID_REVENUE_CENTER: value
+  }));
+
+  return;
+}
 
     // -----------------------------------------
     // TIPO DE EQUIPO
@@ -1627,9 +1700,9 @@ ID_REVENUE_CENTER: "",
         CODIGO_UNIDAD: esCelebrationKeyFreeport
           ? formulario.CODIGO_UNIDAD.trim()
           : null,
-ID_REVENUE_CENTER: esCelebrationKeyFreeport
-  ? formulario.ID_REVENUE_CENTER || null
-  : null,
+        ID_REVENUE_CENTER: esCelebrationKeyFreeport
+          ? formulario.ID_REVENUE_CENTER || null
+          : null,
         UBICACION:
           esCorporativoCancun
             ? "NA"
@@ -2261,9 +2334,10 @@ ID_REVENUE_CENTER: esCelebrationKeyFreeport
                         onChange={
                           manejarCambio
                         }
-                        disabled={
-                          !formulario.LOCALIDAD
-                        }
+                      /*
+                      disabled={
+                        !formulario.LOCALIDAD
+                      }*/
                       >
 
                         <option value="">
@@ -2296,8 +2370,13 @@ ID_REVENUE_CENTER: esCelebrationKeyFreeport
                           Sin Revenue Center
                         </option>
 
-                        {(catalogos.revenueCenters || []).map(
-                          (revenueCenter) => (
+                        {(catalogos.revenueCenters || [])
+  .filter((revenueCenter) =>
+    revenueCentersPermitidos.includes(
+      Number(revenueCenter.id)
+    )
+  )
+  .map((revenueCenter) => (
                             <option
                               key={revenueCenter.id}
                               value={revenueCenter.id}
