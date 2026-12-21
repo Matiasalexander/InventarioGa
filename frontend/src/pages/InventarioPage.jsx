@@ -524,51 +524,59 @@ const coincideCodigoUnidad =
     }
   };
 
-  const descargarExcel = async () => {
-    try {
-      setLoading(true);
 
-      const blob = await exportarInventarioExcel(
-        unidadSeleccionada
-      );
+const descargarExcel = async () => {
+  try {
+    setLoading(true);
 
-      const url = window.URL.createObjectURL(
-        new Blob([blob], {
-          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        })
-      );
+    const parametros = {
+      unidad: unidadSeleccionada,
+      restaurante: restauranteSeleccionado,
+      busqueda,
+      filtros
+    };
 
-      const link = document.createElement("a");
-      link.href = url;
+    const blob = await exportarInventarioExcel(parametros);
 
-      const nombreArchivo = unidadNombreSeleccionada
-        ? `Inventario_${unidadNombreSeleccionada.replaceAll(
+    const url = window.URL.createObjectURL(
+      new Blob([blob], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      })
+    );
+
+    const link = document.createElement("a");
+    link.href = url;
+
+    const nombreArchivo = unidadNombreSeleccionada
+      ? `Inventario_${unidadNombreSeleccionada.replaceAll(
           " / ",
           "_"
         )}.xlsx`
-        : restauranteActual?.nombre
-          ? `Inventario_${restauranteActual.nombre.replaceAll(
+      : restauranteActual?.nombre
+        ? `Inventario_${restauranteActual.nombre.replaceAll(
             " ",
             "_"
           )}.xlsx`
-          : "Inventario_General.xlsx";
+        : "Inventario_General.xlsx";
 
-      link.download = nombreArchivo;
+    link.download = nombreArchivo;
 
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
-      window.URL.revokeObjectURL(url);
+    window.URL.revokeObjectURL(url);
 
-      toast.success("Excel descargado correctamente");
-    } catch (error) {
-      console.error("Error exportando Excel:", error);
-      toast.error("Error exportando Excel");
-    } finally {
-      setLoading(false);
-    }
-  };
+    toast.success("Excel descargado correctamente");
+
+  } catch (error) {
+    console.error("Error exportando Excel:", error);
+    toast.error("Error exportando Excel");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const estados = {
     "En uso": "badge badge-en-uso",

@@ -48,18 +48,36 @@ export const eliminarInventario = async (id) => {
   const { data } = await api.delete(`${ENDPOINTS.INVENTARIO}/${id}`);
   return data;
 };
-export const exportarInventarioExcel = async (unidad = null) => {
+
+export const exportarInventarioExcel = async (parametros = {}) => {
+  const {
+    unidad,
+    restaurante,
+    busqueda,
+    filtros = {}
+  } = parametros;
+
   const params = {};
 
-  if (unidad) {
-    params.unidad = unidad;
-  }
+  if (unidad) params.unidad = unidad;
+  if (restaurante) params.restaurante = restaurante;
+  if (busqueda?.trim()) params.busqueda = busqueda.trim();
 
-  const response = await api.get(`${ENDPOINTS.INVENTARIO}/exportar-excel`, {
-    params,
-    responseType: "blob",
-    timeout: 120000
+  // Enviar los filtros individualmente como query params
+  Object.entries(filtros).forEach(([key, value]) => {
+    if (value !== "" && value !== null && value !== undefined) {
+      params[key] = value;
+    }
   });
+
+  const response = await api.get(
+    `${ENDPOINTS.INVENTARIO}/exportar-excel`,
+    {
+      params,
+      responseType: "blob",
+      timeout: 120000
+    }
+  );
 
   return response.data;
 };
